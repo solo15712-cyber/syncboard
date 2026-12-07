@@ -1,0 +1,46 @@
+name: syncboard
+
+services:
+  syncboard-api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: syncboard_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_HOST: ${REDIS_HOST:-portfolio_redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_DB: ${REDIS_DB:-1}
+      PORT: 4021
+      NODE_OPTIONS: "--max-old-space-size=192"
+    ports:
+      - "127.0.0.1:4021:4021"
+    deploy:
+      resources:
+        limits:
+          memory: 220M
+    networks:
+      - portfolio_net
+
+  syncboard-web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: syncboard_web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3021:80"
+    depends_on:
+      - syncboard-api
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    networks:
+      - portfolio_net
+
+networks:
+  portfolio_net:
+    external: true

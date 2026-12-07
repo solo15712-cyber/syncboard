@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Room {
+  id           String         @id @default(cuid())
+  slug         String         @unique
+  title        String
+  description  String         @default("")
+  version      Int            @default(1)
+  stateBase64  String         @default("")
+  bytesSize    Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  snapshots    RoomSnapshot[]
+}
+
+model RoomSnapshot {
+  id          String   @id @default(cuid())
+  roomId      String
+  version     Int
+  bytesSize   Int
+  itemCount   Int
+  stateBase64 String   @default("")
+  createdAt   DateTime @default(now())
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+}
